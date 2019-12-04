@@ -9,7 +9,7 @@ EasyIAP is a kotlin-based wrapper on Android's In-App purchases to achieve effic
 
 ## Features
 
-* Completely written in Kotlin
+* Written in Kotlin
 * No boilerplate code
 * Easy initialisation
 * Supports InApp & Subscription products
