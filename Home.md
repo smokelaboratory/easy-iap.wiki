@@ -1,0 +1,97 @@
+# EasyIAP
+
+EasyIAP is a kotlin-based wrapper on Android's In-App purchases to achieve efficient purchase flow. 
+
+## Topics
+* [Features](#features)
+* [Installation](#Installation)
+* [Usage](#Usage)
+
+## Features
+
+* Completely written in Kotlin
+* No boilerplate code
+* Easy initialisation
+* Supports InApp & Subscription products
+* Simple configuration for consumable products
+
+## Installation
+
+### Gradle Dependency
+
+* Add the JitPack repository to your **project level build.gradle** file.
+
+```
+allprojects {
+    repositories {
+        ...
+        maven { url 'https://jitpack.io' }
+    }
+}
+```
+
+* Add the library dependency in your **app level build.gradle** file.
+
+```
+dependencies {
+    implementation 'com.github.smokelaboratory:easy-iap:0.1.0'
+}
+```
+
+## Usage
+
+#### Establishing connection with Play console
+
+```kotlin
+easyIapConnector = EasyIapConnector(this, "...")
+            .setInAppProductIds(listOf("id1", "id2"))   /*Pass the list of INAPP IDs*/
+            .setSubscriptionIds(listOf("id1", "id2"))   /*Pass the list of SUBS IDs*/
+            .setConsumableProductIds(listOf("id1", "id2"))  /*Pass the list of consumable product IDs*/
+            .connect()
+```
+
+#### Receiving events
+
+```kotlin
+easyIapConnector.setOnInAppEventsListener(object : InAppEventsListener {
+            override fun onSkuDetailsRetrieved(skuType: String, skuDetailsList: List<DataWrappers.SkuInfo>) {
+                /*provides lists of SKU details from Play console with SKU type*/
+            }
+
+            override fun onConsumablePurchaseRetrieved(consumableProduct: DataWrappers.PurchaseInfo) {
+                /*provides purchased and verified consumable product*/
+            }
+
+            override fun onNonConsumablePurchaseRetrieved(nonConsumableProduct: DataWrappers.PurchaseInfo) {
+                /*provides purchased and verified non-consumable product*/
+            }
+
+            override fun onError(inAppConnector: EasyIapConnector, message: String) {
+                /*provides error message if anything goes wrong*/
+            }
+        })
+```
+
+#### Making a purchase
+
+```kotlin
+easyIapConnector.makePurchase(SkuInfo)
+```
+
+## License
+
+```
+   Copyright © 2019 smokelaboratory
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+```
