@@ -44,9 +44,10 @@ dependencies {
 
 ```kotlin
 easyIapConnector = EasyIapConnector(this, "...")
-            .setInAppProductIds(listOf("id1", "id2"))   /*Pass the list of INAPP IDs*/
-            .setSubscriptionIds(listOf("id1", "id2"))   /*Pass the list of SUBS IDs*/
-            .setConsumableProductIds(listOf("id1", "id2"))  /*Pass the list of consumable product IDs*/
+            .setInAppProductIds(listOf("id1", "id2"))   /*pass the list of INAPP IDs*/
+            .setSubscriptionIds(listOf("id1", "id2"))   /*pass the list of SUBS IDs*/
+            .setConsumableProductIds(listOf("id1", "id2"))  /*pass the list of consumable product IDs*/
+            .autoAcknowledge()  /*to enable auto acknowledgement*/
             .connect()
 ```
 
@@ -54,34 +55,38 @@ easyIapConnector = EasyIapConnector(this, "...")
 
 ```kotlin
 easyIapConnector.setOnInAppEventsListener(object : InAppEventsListener {
-            override fun onSkuDetailsRetrieved(skuType: String, skuDetailsList: List<DataWrappers.SkuInfo>) {
-                /*provides lists of SKU details from Play console with SKU type*/
+
+            override fun onSubscriptionsFetched(skuDetailsList: List<DataWrappers.SkuInfo>) {
+                /*provides list of product details of subs type*/
             }
 
-            override fun onConsumablePurchaseRetrieved(consumableProduct: DataWrappers.PurchaseInfo) {
-                /*provides purchased and verified consumable product*/
+            override fun onInAppProductsFetched(skuDetailsList: List<DataWrappers.SkuInfo>) {
+                /*provides list of product details of inapp type*/
             }
 
-            override fun onNonConsumablePurchaseRetrieved(nonConsumableProduct: DataWrappers.PurchaseInfo) {
-                /*provides purchased and verified non-consumable product*/
+            override fun onPurchaseAcknowledged(purchase: DataWrappers.PurchaseInfo) {
+                /*callback after purchase being acknowledged*/
             }
 
-            override fun onError(inAppConnector: EasyIapConnector, message: String) {
+            override fun onProductsPurchased(purchases: List<DataWrappers.PurchaseInfo>) {
+                /*provides recent purchases*/
+            }
+
+            override fun onError(inAppConnector: EasyIapConnector, result: DataWrappers.BillingResponse?) {
                 /*provides error message if anything goes wrong*/
             }
-        })
-```
+        })```
 
 #### Making a purchase
 
 ```kotlin
-easyIapConnector.makePurchase(SkuInfo)
+easyIapConnector.makePurchase("<sku>")
 ```
 
 ## License
 
 ```
-   Copyright © 2019 smokelaboratory
+   Copyright © 2020 smokelaboratory
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
