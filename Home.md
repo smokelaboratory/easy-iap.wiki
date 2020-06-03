@@ -75,7 +75,8 @@ easyIapConnector.setOnInAppEventsListener(object : InAppEventsListener {
             override fun onError(inAppConnector: EasyIapConnector, result: DataWrappers.BillingResponse?) {
                 /*provides error message if anything goes wrong*/
             }
-        })```
+        })
+```
 
 #### Making a purchase
 
