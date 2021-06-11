@@ -1,6 +1,6 @@
 # EasyIAP
 
-EasyIAP is a kotlin-based wrapper on Android's In-App purchases to achieve efficient purchase flow. 
+EasyIAP is an Android library backed with power of Kotlin coroutines to handle In-App purchases with minimal code. 
 
 ## Topics
 * [Features](#features)
@@ -44,7 +44,7 @@ dependencies {
 #### Establishing connection with Play console
 
 ```kotlin
-easyIapConnector = EasyIapConnector(context)
+val easyIapConnector = EasyIapConnector(context)
 .enableAutoAcknowledge(
     consumableSkuList = listOf("<sku>"),
     subscriptionSkuList = listOf("<sku>")
