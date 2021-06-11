@@ -14,6 +14,7 @@ EasyIAP is a kotlin-based wrapper on Android's In-App purchases to achieve effic
 * Easy initialisation
 * Supports InApp & Subscription products
 * Simple configuration for consumable products
+* Leverages Kotlin coroutines & flow
 
 ## Installation
 
@@ -34,7 +35,7 @@ allprojects {
 
 ```
 dependencies {
-    implementation 'com.github.smokelaboratory:easy-iap:1.0.0'
+    implementation 'com.github.smokelaboratory:easy-iap:2.0.0'
 }
 ```
 
@@ -43,51 +44,72 @@ dependencies {
 #### Establishing connection with Play console
 
 ```kotlin
-easyIapConnector = EasyIapConnector(this, "...")
-            .setInAppProductIds(listOf("id1", "id2"))   /*pass the list of INAPP IDs*/
-            .setSubscriptionIds(listOf("id1", "id2"))   /*pass the list of SUBS IDs*/
-            .setConsumableProductIds(listOf("id1", "id2"))  /*pass the list of consumable product IDs*/
-            .autoAcknowledge()  /*to enable auto acknowledgement*/
-            .connect()
+easyIapConnector = EasyIapConnector(context)
+.enableAutoAcknowledge(
+    consumableSkuList = listOf("<sku>"),
+    subscriptionSkuList = listOf("<sku>")
+)
+/**
+ * add base64 key to enable client-side purchase verification. for security reasons, it should be handled at server side
+ */
+.setEncodedBase64Key("<key>")
+.connect()
 ```
 
 #### Receiving events
 
 ```kotlin
-easyIapConnector.setOnInAppEventsListener(object : InAppEventsListener {
+easyIapConnector.getIapListener { iapErrorFlow, iapPurchaseResultFlow ->
+    lifecycleScope.launch {
+        iapErrorFlow.collect {
+            Log.d(tag, "Error => ${it.responseCode} : ${it.debugMessage}")
+        }
+    }
+    lifecycleScope.launch {
+        iapPurchaseResultFlow.collect {
+            if (it.first.responseCode == OK)
+                Log.d(tag, "Purchase => ${it.second}")
+            else
+                Log.d(
+                    tag,
+                    "Acknowledgement error => ${it.first.responseCode} : ${it.first.debugMessage}"
+                )
+        }
+    }
+}
+```
 
-            override fun onSubscriptionsFetched(skuDetailsList: List<DataWrappers.SkuInfo>) {
-                /*provides list of product details of subs type*/
-            }
+#### Fetching products
 
-            override fun onInAppProductsFetched(skuDetailsList: List<DataWrappers.SkuInfo>) {
-                /*provides list of product details of inapp type*/
-            }
+```kotlin
+/**
+ * in-app products
+ */
+easyIapConnector.getInAppProducts(listOf("<sku>"))
 
-            override fun onPurchaseAcknowledged(purchase: DataWrappers.PurchaseInfo) {
-                /*callback after purchase being acknowledged*/
-            }
+/**
+ * subscriptions
+ */
+easyIapConnector.getSubscriptionProducts(listOf("<sku>"))
 
-            override fun onProductsPurchased(purchases: List<DataWrappers.PurchaseInfo>) {
-                /*provides recent purchases*/
-            }
-
-            override fun onError(inAppConnector: EasyIapConnector, result: DataWrappers.BillingResponse?) {
-                /*provides error message if anything goes wrong*/
-            }
-        })
 ```
 
 #### Making a purchase
 
 ```kotlin
-easyIapConnector.makePurchase("<sku>")
+easyIapConnector.purchaseProduct(activity, <sku>)
+```
+
+### Acknowledging a purchase manually
+
+```kotlin
+easyIapConnector.acknowledgePurchase(purchase, <skuType>)
 ```
 
 ## License
 
 ```
-   Copyright © 2020 smokelaboratory
+   Copyright © 2021 smokelaboratory
 
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
